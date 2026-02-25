@@ -1,0 +1,23 @@
+[project]
+name = "dns-healthcheck-cloudflare"
+version = "0.1.0"
+description = "Kubernetes DDNS health checker for Cloudflare A records"
+requires-python = ">=3.12"
+dependencies = [
+  "dependency-injector",
+  "kubernetes",
+  "pyyaml",
+  "requests",
+]
+
+[dependency-groups]
+dev = [
+  "freezegun",
+  "pytest",
+  "pytest-mock",
+  "responses",
+]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]

@@ -1,0 +1,33 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+generatorOptions:
+  disableNameSuffixHash: true
+
+resources:
+  - manifests/00-namespace.yaml
+  - manifests/20-config.yaml
+  - manifests/30-rbac.yaml
+  - manifests/40-state-pvc.yaml
+  - manifests/50-deployment.yaml
+
+configMapGenerator:
+  - name: checker-script
+    namespace: dns-healthcheck
+    files:
+      - app_main.py=app/main.py
+      - app_init.py=app/__init__.py
+      - app_config.py=app/config.py
+      - app_di.py=app/di.py
+      - app_facades.py=app/facades.py
+      - app_interfaces.py=app/interfaces.py
+      - service_init.py=app/services/__init__.py
+      - service_cloudflare.py=app/services/cloudflare.py
+      - service_kubernetes.py=app/services/kubernetes.py
+      - service_nodes.py=app/services/nodes.py
+      - service_state.py=app/services/state.py
+      - reconciler_init.py=app/reconcilers/__init__.py
+      - reconciler_domain.py=app/reconcilers/domain.py
+      - reconciler_once.py=app/reconcilers/once.py
+      - pyproject.toml
+      - uv.lock

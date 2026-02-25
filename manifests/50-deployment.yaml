@@ -1,0 +1,99 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dns-healthcheck
+  namespace: dns-healthcheck
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dns-healthcheck
+  template:
+    metadata:
+      labels:
+        app: dns-healthcheck
+    spec:
+      serviceAccountName: dns-healthcheck
+      containers:
+        - name: checker
+          image: ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+          command:
+            - sh
+            - -c
+            - uv run --project /app --frozen --no-dev python -m app.main
+          env:
+            - name: UV_PROJECT_ENVIRONMENT
+              value: /tmp/.venv
+            - name: CF_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: cloudflare
+                  key: token
+            - name: NODES
+              valueFrom:
+                configMapKeyRef:
+                  name: checker-config
+                  key: nodes
+            - name: INTERVAL
+              valueFrom:
+                configMapKeyRef:
+                  name: checker-config
+                  key: interval
+            - name: COOLDOWN
+              valueFrom:
+                configMapKeyRef:
+                  name: checker-config
+                  key: cooldown
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 50m
+              memory: 64Mi
+          volumeMounts:
+            - name: app
+              mountPath: /app
+              readOnly: true
+            - name: state
+              mountPath: /state
+      volumes:
+        - name: app
+          configMap:
+            name: checker-script
+            items:
+              - key: app_main.py
+                path: app/main.py
+              - key: app_init.py
+                path: app/__init__.py
+              - key: app_config.py
+                path: app/config.py
+              - key: app_di.py
+                path: app/di.py
+              - key: app_facades.py
+                path: app/facades.py
+              - key: app_interfaces.py
+                path: app/interfaces.py
+              - key: service_init.py
+                path: app/services/__init__.py
+              - key: service_cloudflare.py
+                path: app/services/cloudflare.py
+              - key: service_kubernetes.py
+                path: app/services/kubernetes.py
+              - key: service_nodes.py
+                path: app/services/nodes.py
+              - key: service_state.py
+                path: app/services/state.py
+              - key: reconciler_init.py
+                path: app/reconcilers/__init__.py
+              - key: reconciler_domain.py
+                path: app/reconcilers/domain.py
+              - key: reconciler_once.py
+                path: app/reconcilers/once.py
+              - key: pyproject.toml
+                path: pyproject.toml
+              - key: uv.lock
+                path: uv.lock
+        - name: state
+          persistentVolumeClaim:
+            claimName: dns-healthcheck-state

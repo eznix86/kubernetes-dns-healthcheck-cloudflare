@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: checker-config
+  namespace: dns-healthcheck
+data:
+  nodes: |
+    friend1: friend1.ddns.net
+    friend2: friend2.ddns.net
+    friend3: friend3.ddns.net
+  interval: "10"
+  cooldown: "60"
